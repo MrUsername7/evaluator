@@ -80,14 +80,18 @@ try:
                     else:
                         passed_questions.append([False, program_out, test_file['out']])
 
-        if False in passed_questions:
-            print('\nFailed questions:')
+        false_in_passed_questions=0
+        for i in passed_questions:
+            if not i[0]:
+                false_in_passed_questions+=1
+        print(f'\nAttempt {attempt}:\n\t{points}/{total_points} points\n\t{len(test_files)-1-false_in_passed_questions}/{len(test_files)-1} correct questions\n\t{points / total_points * 100:.2f}%')
+        if false_in_passed_questions:
+            print('Failed questions:')
             for i in range(len(passed_questions)):
                 question=passed_questions[i]
                 if not question[0]:
-                    print(f'Question {i+1}:\n\tExpected: {question[2]}\n\tGot: {question[1]}')
+                    print(f'Question {i+1}:\n\tExpected: {question[2]}\n\tGot: {question[1] if question[1] else test_result.stderr.strip()}')
         else:
-            print(f'Attempt {attempt}: {points}/{total_points} ({points/total_points*100:.2f}%)')
             raise ExitProgram('Everything was correct!')
         input('Press enter to test again...\n')
 except BaseException as e:
