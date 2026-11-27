@@ -38,7 +38,7 @@ def find_real_path(relative_path):
         base_path = os.path.abspath('.')
     return os.path.join(base_path, relative_path)
 
-print('Welcome to a custom evaluator, inspired by HSIN!\n'
+print('Welcome to evaluator, inspired by HSIN!\n'
       'Currently supported:\n'
       '|----------+---------+------------------|\n'
       '| Language | Version |   Architecture   |\n'
@@ -57,7 +57,7 @@ total_points = 0
 timeout = 0
 attempt = 0
 python_windows = find_real_path('python_windows/python.exe')
-python_linux = find_real_path('python_linux/python3.7')
+python_linux = find_real_path('python_linux/bin/python3.7')
 try:
     while True:
         passed_questions = []
