@@ -66,19 +66,20 @@ try:
         for i in range(len(test_files)):
             j = test_files[i]
             with open(find_real_path(f'{set_to_test}/{j}'),'r') as f:
-                if j == '.metadata.txt':
-                    metadata = json.load(f)
-                    total_points = metadata['total_points']
-                    timeout = metadata['timeout']
-                else:
-                    test_file = json.load(f)
-                    test_result = run_correct_program(file_path.split()[-1])
-                    program_out = test_result.stdout.strip()
-                    if program_out == test_file['out']:
-                        passed_questions.append([True, program_out, test_file['out']])
-                        points+=test_file['points']
+                if j.endswith('.txt'):
+                    if j == '.metadata.txt':
+                        metadata = json.load(f)
+                        total_points = metadata['total_points']
+                        timeout = metadata['timeout']
                     else:
-                        passed_questions.append([False, program_out, test_file['out']])
+                        test_file = json.load(f)
+                        test_result = run_correct_program(file_path.split()[-1])
+                        program_out = test_result.stdout.strip()
+                        if program_out == test_file['out']:
+                            passed_questions.append([True, program_out, test_file['out']])
+                            points+=test_file['points']
+                        else:
+                            passed_questions.append([False, program_out, test_file['out']])
 
         false_in_passed_questions=0
         for i in passed_questions:

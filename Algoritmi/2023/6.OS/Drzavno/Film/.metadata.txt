@@ -1,0 +1,4 @@
+{
+"total_points": 70,
+"timeout": 1
+}
