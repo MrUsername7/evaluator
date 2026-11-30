@@ -35,17 +35,17 @@ for k, v in dirs:
     if convert_dir:
         for i in range(len(v)):
             spliti = v[i].split(".")
-            if spliti[1]=='in':
+            if spliti[-2]=='in' and spliti[-3] != 'dummy':
                 try:
                     out = '{\n"in": "'
-                    with open(find_real_path(f'{k}/{spliti[0]}.in.{spliti[2]}'), 'r') as f:
+                    with open(find_real_path(f'{k}/{spliti[0]}.in.{spliti[-1]}'), 'r') as f:
                         out+=repr(f.read().strip())
                     out+='",\n"out": "'
-                    with open(find_real_path(f'{k}/{spliti[0]}.out.{spliti[2]}'), 'r') as f:
+                    with open(find_real_path(f'{k}/{spliti[0]}.out.{spliti[-1]}'), 'r') as f:
                         out += repr(f.read().strip())
                     out += '",\n"points": 0\n}'
-                    with open(find_real_path(f'{k}/{spliti[2]}.txt'), 'w') as g:
-                        print(find_real_path(f'{k}/{spliti[2]}.txt'))
+                    with open(find_real_path(f'{k}/{spliti[-1]}.txt'), 'w') as g:
+                        print(find_real_path(f'{k}/{spliti[-1]}.txt'))
                         g.write(out)
                 except FileNotFoundError:
                     pass

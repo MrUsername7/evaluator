@@ -1,0 +1,5 @@
+{
+"in": "'6 4\n0 0 0 0\n1 0 0 0\n1 0 0 0\n0 0 0 0\n0 0 0 0\n1 0 0 0\n4 3\n19\nRRRRRRRRLLLLLUUUUUU\n57'",
+"out": "'DA\n4 4\n4 3'",
+"points": 0
+}
