@@ -1,5 +1,5 @@
 {
-"in": "'2\nABCDEF\nGBD'",
-"out": "'8'",
+"in": "2\nABCDEF\nGBD",
+"out": "8",
 "points": 0
 }

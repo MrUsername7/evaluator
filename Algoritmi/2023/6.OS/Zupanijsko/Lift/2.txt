@@ -1,5 +1,5 @@
 {
-"in": "'1\nAFCD'",
-"out": "'4'",
+"in": "1\nAFCD",
+"out": "4",
 "points": 0
 }

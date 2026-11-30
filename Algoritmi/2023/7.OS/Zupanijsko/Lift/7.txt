@@ -1,5 +1,5 @@
 {
-"in": "'2\nFBEC\nABCDEFG'",
-"out": "'2'",
+"in": "2\nFBEC\nABCDEFG",
+"out": "2",
 "points": 0
 }

@@ -1,5 +1,5 @@
 {
-"in": "'2\nAB\nAB'",
-"out": "'35'",
+"in": "2\nAB\nAB",
+"out": "35",
 "points": 0
 }
