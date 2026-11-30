@@ -1,7 +1,7 @@
 from pathlib import Path
-import json, subprocess, os, sys
+import json, subprocess, os, sys, task_set_selector
 
-whitelisted_folder_names = {'Algoritmi'}
+whitelisted_folder_names = {'tasks'}
 
 class ExitProgram(Exception):
     pass
@@ -17,10 +17,10 @@ def tree(start="."):
                 items = list(i.iterdir())
                 if items and all(f.is_file() for f in items):
                     rel_key = Path(*i.parts[idx:]).as_posix()
-                    directory_tree[rel_key] = sorted(f.name for f in items)
+                    directory_tree[os.path.join(os.getcwd(),rel_key).replace('\\','/')] = sorted(f.name for f in items)
     return directory_tree
 
-def run_correct_program(filename: str) -> subprocess.CompletedProcess[str]:
+def run_correct_program(filename: str):
     if filename.endswith('.py'):
         return subprocess.run(
             [python_windows if sys.platform=='win32' else python_linux if sys.platform=='linux' else '', file_path],
@@ -50,13 +50,15 @@ print('Welcome to evaluator, inspired by HSIN!\n'
       )
 
 dirs = tree()
+print(dirs)
 file_path = input('Path of the file you want to test: ').strip().strip('"').strip("'")
-set_to_test = input(f'{list(i for i in dirs.keys())}\nOut of the above which set do you want to use? ')
+set_to_test = task_set_selector.browse()
 test_files = dirs[set_to_test]
 total_points = 0
 timeout = 0
 attempt = 0
 python_windows = find_real_path('python_windows/python.exe')
+print(python_windows)
 python_linux = find_real_path('python_linux/bin/python3.7')
 try:
     while True:
