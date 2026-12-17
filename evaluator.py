@@ -1,42 +1,22 @@
 from pathlib import Path
+from shared import *
 import json, subprocess, os, sys, task_set_selector
-
-whitelisted_folder_names = {'tasks'}
 
 class ExitProgram(Exception):
     pass
 
-def tree(start="."):
-    start = Path(start).resolve()
-    directory_tree = {}
-    for i in start.rglob("*"):
-        if i.is_dir():
-            # Find the first whitelisted folder in the path
-            idx = next((k for k, part in enumerate(i.parts) if part in whitelisted_folder_names), None)
-            if idx is not None:
-                items = list(i.iterdir())
-                if items and all(f.is_file() for f in items):
-                    rel_key = Path(*i.parts[idx:]).as_posix()
-                    directory_tree[os.path.join(os.getcwd(),rel_key).replace('\\','/')] = sorted(f.name for f in items)
-    return directory_tree
-
 def run_correct_program(filename: str):
-    if filename.endswith('.py'):
-        return subprocess.run(
-            [python_windows if sys.platform=='win32' else python_linux if sys.platform=='linux' else '', file_path],
-            text=True,
-            input=test_file['in'].replace('\\n', '\n'),
-            capture_output=True,
-            timeout=timeout
-        )
-
-# hvala patrik
-def find_real_path(relative_path):
     try:
-        base_path = sys._MEIPASS
-    except AttributeError:
-        base_path = os.path.abspath('.')
-    return os.path.join(base_path, relative_path)
+        if filename.endswith('.py'):
+            return subprocess.run(
+                [python_windows if sys.platform=='win32' else python_linux if sys.platform=='linux' else '', file_path],
+                text=True,
+                input=test_file['in'].replace('\\n', '\n'),
+                capture_output=True,
+                timeout=timeout
+            )
+    except subprocess.TimeoutExpired:
+        pass
 
 print('Welcome to evaluator, inspired by HSIN!\n'
       'Currently supported:\n'
@@ -50,7 +30,7 @@ print('Welcome to evaluator, inspired by HSIN!\n'
       )
 
 dirs = tree()
-print(dirs)
+
 file_path = input('Path of the file you want to test: ').strip().strip('"').strip("'")
 set_to_test = task_set_selector.browse()
 test_files = dirs[set_to_test]
@@ -65,6 +45,7 @@ try:
         passed_questions = []
         attempt += 1
         points = 0
+        foreign = 0
         for i in range(len(test_files)):
             j = test_files[i]
             with open(find_real_path(f'{set_to_test}/{j}'),'r') as f:
@@ -75,28 +56,34 @@ try:
                         timeout = metadata['timeout']
                     else:
                         test_file = json.load(f)
+                        test_id=j.split('.')[0]
                         test_result = run_correct_program(file_path.split()[-1])
-                        program_out = test_result.stdout.strip()
-                        if program_out == test_file['out']:
-                            passed_questions.append([True, program_out, test_file['out']])
-                            points+=test_file['points']
+                        if test_result:
+                            program_out = test_result.stdout.strip()
+                            program_err = test_result.stderr.strip()
+                            if program_out == test_file['out']:
+                                passed_questions.append([True, program_out, test_file['out'], program_err, test_id])
+                                points+=test_file['points']
+                            else:
+                                passed_questions.append([False, program_out, test_file['out'], program_err, test_id])
                         else:
-                            passed_questions.append([False, program_out, test_file['out']])
-
+                            passed_questions.append([False, '', test_file['out'], 'Time Limit Exceeded', test_id])
+                else:
+                    foreign+=1
         false_in_passed_questions=0
         for i in passed_questions:
             if not i[0]:
                 false_in_passed_questions+=1
-        print(f'\nAttempt {attempt}:\n\t{points}/{total_points} points\n\t{len(test_files)-1-false_in_passed_questions}/{len(test_files)-1} correct questions\n\t{points / total_points * 100:.2f}%')
+        print(f'\nAttempt {attempt}:\n\t{points}/{total_points} points\n\t{len(test_files)-1-false_in_passed_questions-foreign}/{len(test_files)-1-foreign} correct questions\n\t{points / total_points * 100:.2f}%')
         if false_in_passed_questions:
             print('Failed questions:')
-            for i in range(len(passed_questions)):
-                question=passed_questions[i]
-                if not question[0]:
-                    print(f'Question {i+1}:\n\tExpected: {question[2]}\n\tGot: {question[1] if question[1] else test_result.stderr.strip()}')
+            for i in passed_questions:
+                if not i[0]:
+                    print(f'Question {i[4]}:\n\tExpected: {repr(i[2]).replace("'",'')}\n\tGot: {repr(i[1] if i[1] else i[3]).replace("'",'')}')
         else:
             raise ExitProgram('Everything was correct!')
         input('Press enter to test again...\n')
+#finally:
 except BaseException as e:
     print(f'Exception raised: {type(e).__name__}: {e}')
     print('Thanks for trying!')
