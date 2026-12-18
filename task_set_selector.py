@@ -39,7 +39,7 @@ def browse():
         if base_tree.get(os.getcwd().replace('\\','/')) == ['.download.txt']:
             with open('.download.txt', 'r') as f:
                 print('Downloading data, please wait...')
-                download_and_extract_zip(f.read(), os.getcwd())
+                download_and_extract_zip(f.read().strip(), os.getcwd())
                 print('--------------------------------------------------')
         subfolders = [f for f in os.listdir(os.getcwd()) if not os.path.isfile(os.path.join(os.getcwd(), f))]
         if subfolders:
