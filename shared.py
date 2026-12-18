@@ -17,7 +17,6 @@ def tree(start="."):
                     directory_tree[os.path.join(os.getcwd(),rel_key).replace('\\','/')] = sorted(f.name for f in items)
     return directory_tree
 
-# hvala patrik
 def find_real_path(relative_path):
     try:
         base_path = sys._MEIPASS

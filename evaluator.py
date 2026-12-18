@@ -1,6 +1,5 @@
-from pathlib import Path
 from shared import *
-import json, subprocess, os, sys, task_set_selector
+import json, subprocess, sys, task_set_selector
 
 class ExitProgram(Exception):
     pass
@@ -29,10 +28,9 @@ print('Welcome to evaluator, inspired by HSIN!\n'
       '|----------+---------+------------------|\n'
       )
 
-dirs = tree()
-
 file_path = input('Path of the file you want to test: ').strip().strip('"').strip("'")
 set_to_test = task_set_selector.browse()
+dirs = tree()
 test_files = dirs[set_to_test]
 total_points = 0
 timeout = 0
